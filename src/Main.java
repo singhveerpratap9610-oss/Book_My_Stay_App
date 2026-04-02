@@ -1,26 +1,29 @@
+import java.io.*;
 import java.util.*;
 
 /**
- * Book My Stay App - Use Case 11
+ * Book My Stay App - Use Case 12
  *
- * Demonstrates thread-safe booking using synchronization.
- * Prevents race conditions and double booking.
+ * Demonstrates persistence using serialization.
+ * Saves and restores system state (inventory + bookings).
  *
- * @version 11.1
+ * @version 12.1
  */
 
-// Reservation
-class Reservation {
-    private String guestName;
+// Reservation (Serializable)
+class Reservation implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private String reservationId;
     private String roomType;
 
-    public Reservation(String guestName, String roomType) {
-        this.guestName = guestName;
+    public Reservation(String reservationId, String roomType) {
+        this.reservationId = reservationId;
         this.roomType = roomType;
     }
 
-    public String getGuestName() {
-        return guestName;
+    public String getReservationId() {
+        return reservationId;
     }
 
     public String getRoomType() {
@@ -28,60 +31,65 @@ class Reservation {
     }
 }
 
-// Shared Inventory (CRITICAL RESOURCE)
-class RoomInventory {
+// Inventory (Serializable)
+class RoomInventory implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private Map<String, Integer> availability = new HashMap<>();
 
     public RoomInventory() {
-        availability.put("Single Room", 1);
+        availability.put("Single Room", 2);
+        availability.put("Double Room", 1);
     }
 
-    // synchronized → critical section
-    public synchronized boolean bookRoom(String type) {
-
-        int available = availability.getOrDefault(type, 0);
-
-        if (available > 0) {
-            System.out.println(Thread.currentThread().getName()
-                    + " booking room...");
-
-            // simulate delay (race condition risk)
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-
-            availability.put(type, available - 1);
-
-            System.out.println(Thread.currentThread().getName()
-                    + " SUCCESS ✅");
-
-            return true;
-        } else {
-            System.out.println(Thread.currentThread().getName()
-                    + " FAILED ❌ (No rooms left)");
-
-            return false;
-        }
+    public Map<String, Integer> getAvailability() {
+        return availability;
     }
 }
 
-// Booking Task (Thread)
-class BookingTask implements Runnable {
+// Wrapper class for full system state
+class SystemState implements Serializable {
+    private static final long serialVersionUID = 1L;
 
-    private RoomInventory inventory;
-    private Reservation reservation;
+    List<Reservation> bookings;
+    RoomInventory inventory;
 
-    public BookingTask(RoomInventory inventory, Reservation reservation) {
+    public SystemState(List<Reservation> bookings, RoomInventory inventory) {
+        this.bookings = bookings;
         this.inventory = inventory;
-        this.reservation = reservation;
+    }
+}
+
+// Persistence Service
+class PersistenceService {
+
+    private static final String FILE_NAME = "system_state.dat";
+
+    // Save state
+    public static void save(SystemState state) {
+        try (ObjectOutputStream out =
+                     new ObjectOutputStream(new FileOutputStream(FILE_NAME))) {
+
+            out.writeObject(state);
+            System.out.println("💾 System state saved successfully.");
+
+        } catch (IOException e) {
+            System.out.println("❌ Error saving state: " + e.getMessage());
+        }
     }
 
-    @Override
-    public void run() {
-        inventory.bookRoom(reservation.getRoomType());
+    // Load state
+    public static SystemState load() {
+        try (ObjectInputStream in =
+                     new ObjectInputStream(new FileInputStream(FILE_NAME))) {
+
+            System.out.println("📂 Loading saved state...");
+            return (SystemState) in.readObject();
+
+        } catch (Exception e) {
+            System.out.println("⚠️ No previous state found. Starting fresh.");
+            return null;
+        }
     }
 }
 
@@ -91,41 +99,36 @@ public class Main {
     public static void main(String[] args) {
 
         System.out.println("=====================================");
-        System.out.println(" Book My Stay App - Use Case 11 ");
+        System.out.println(" Book My Stay App - Use Case 12 ");
         System.out.println("=====================================\n");
 
-        RoomInventory inventory = new RoomInventory();
+        // Try to load previous state
+        SystemState state = PersistenceService.load();
 
-        // Multiple users (threads)
-        Thread t1 = new Thread(
-                new BookingTask(inventory, new Reservation("Alice", "Single Room")),
-                "User-1"
-        );
+        List<Reservation> bookings;
+        RoomInventory inventory;
 
-        Thread t2 = new Thread(
-                new BookingTask(inventory, new Reservation("Bob", "Single Room")),
-                "User-2"
-        );
+        if (state != null) {
+            bookings = state.bookings;
+            inventory = state.inventory;
 
-        Thread t3 = new Thread(
-                new BookingTask(inventory, new Reservation("Charlie", "Single Room")),
-                "User-3"
-        );
+            System.out.println("✅ System recovered successfully!\n");
 
-        // Start threads (simultaneous booking)
-        t1.start();
-        t2.start();
-        t3.start();
-
-        // Wait for all threads
-        try {
-            t1.join();
-            t2.join();
-            t3.join();
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+        } else {
+            // Fresh start
+            bookings = new ArrayList<>();
+            inventory = new RoomInventory();
         }
 
-        System.out.println("\nAll booking attempts completed safely ✅");
+        // Simulate booking
+        Reservation r1 = new Reservation("RES201", "Single Room");
+        bookings.add(r1);
+
+        System.out.println("New booking added: " + r1.getReservationId());
+
+        // Save state before shutdown
+        PersistenceService.save(new SystemState(bookings, inventory));
+
+        System.out.println("\nRestart app to see recovery 🔁");
     }
 }
