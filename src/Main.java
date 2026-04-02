@@ -1,52 +1,88 @@
+import java.util.HashMap;
+import java.util.Map;
+
 /**
- * Book My Stay App - Use Case 2
+ * Book My Stay App - Use Case 3
  *
- * Demonstrates object-oriented modeling using abstraction,
- * inheritance, and polymorphism for different room types.
+ * Demonstrates centralized room inventory management using HashMap.
+ * Replaces scattered variables with a single source of truth.
  *
  * @author YourName
- * @version 2.1
+ * @version 3.1
  */
 
-// Abstract Class
+// Abstract Room Class (same as before)
 abstract class Room {
     protected String type;
     protected int beds;
     protected double price;
 
-    // Constructor
     public Room(String type, int beds, double price) {
         this.type = type;
         this.beds = beds;
         this.price = price;
     }
 
-    // Method to display room details
     public void displayDetails() {
         System.out.println("Room Type: " + type);
         System.out.println("Beds: " + beds);
         System.out.println("Price per night: ₹" + price);
     }
+
+    public String getType() {
+        return type;
+    }
 }
 
-// Single Room
+// Room Types
 class SingleRoom extends Room {
     public SingleRoom() {
         super("Single Room", 1, 2000);
     }
 }
 
-// Double Room
 class DoubleRoom extends Room {
     public DoubleRoom() {
         super("Double Room", 2, 3500);
     }
 }
 
-// Suite Room
 class SuiteRoom extends Room {
     public SuiteRoom() {
         super("Suite Room", 3, 6000);
+    }
+}
+
+// Inventory Management Class
+class RoomInventory {
+
+    private Map<String, Integer> availability;
+
+    // Constructor initializes inventory
+    public RoomInventory() {
+        availability = new HashMap<>();
+
+        availability.put("Single Room", 5);
+        availability.put("Double Room", 3);
+        availability.put("Suite Room", 2);
+    }
+
+    // Get availability
+    public int getAvailability(String roomType) {
+        return availability.getOrDefault(roomType, 0);
+    }
+
+    // Update availability
+    public void updateAvailability(String roomType, int count) {
+        availability.put(roomType, count);
+    }
+
+    // Display full inventory
+    public void displayInventory() {
+        System.out.println("---- Current Room Inventory ----");
+        for (Map.Entry<String, Integer> entry : availability.entrySet()) {
+            System.out.println(entry.getKey() + " : " + entry.getValue());
+        }
     }
 }
 
@@ -58,30 +94,31 @@ public class Main {
         System.out.println("=====================================");
         System.out.println("     Welcome to Book My Stay App     ");
         System.out.println("=====================================");
-        System.out.println("Version: 2.1\n");
+        System.out.println("Version: 3.1\n");
 
-        // Create Room Objects (Polymorphism)
+        // Create room objects
         Room single = new SingleRoom();
-        Room doubleroom = new DoubleRoom();
+        Room doubleRoom = new DoubleRoom();
         Room suite = new SuiteRoom();
 
-        // Static Availability (simple variables)
-        int singleAvailable = 5;
-        int doubleAvailable = 3;
-        int suiteAvailable = 2;
+        // Initialize inventory
+        RoomInventory inventory = new RoomInventory();
 
-        // Display Details
+        // Display room details with centralized availability
         System.out.println("---- Room Details ----\n");
 
         single.displayDetails();
-        System.out.println("Available Rooms: " + singleAvailable + "\n");
+        System.out.println("Available: " + inventory.getAvailability(single.getType()) + "\n");
 
-        doubleroom.displayDetails();
-        System.out.println("Available Rooms: " + doubleAvailable + "\n");
+        doubleRoom.displayDetails();
+        System.out.println("Available: " + inventory.getAvailability(doubleRoom.getType()) + "\n");
 
         suite.displayDetails();
-        System.out.println("Available Rooms: " + suiteAvailable + "\n");
+        System.out.println("Available: " + inventory.getAvailability(suite.getType()) + "\n");
 
-        System.out.println("Application executed successfully!");
+        // Display full inventory
+        inventory.displayInventory();
+
+        System.out.println("\nApplication executed successfully!");
     }
 }
