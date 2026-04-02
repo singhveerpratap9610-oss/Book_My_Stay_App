@@ -1,34 +1,87 @@
 /**
- * Book My Stay App - Use Case 1
+ * Book My Stay App - Use Case 2
  *
- * This class represents the entry point of the Hotel Booking Management System.
- * It demonstrates how a Java application starts execution and displays
- * a welcome message along with application details.
+ * Demonstrates object-oriented modeling using abstraction,
+ * inheritance, and polymorphism for different room types.
  *
  * @author YourName
- * @version 1.0
+ * @version 2.1
  */
+
+// Abstract Class
+abstract class Room {
+    protected String type;
+    protected int beds;
+    protected double price;
+
+    // Constructor
+    public Room(String type, int beds, double price) {
+        this.type = type;
+        this.beds = beds;
+        this.price = price;
+    }
+
+    // Method to display room details
+    public void displayDetails() {
+        System.out.println("Room Type: " + type);
+        System.out.println("Beds: " + beds);
+        System.out.println("Price per night: ₹" + price);
+    }
+}
+
+// Single Room
+class SingleRoom extends Room {
+    public SingleRoom() {
+        super("Single Room", 1, 2000);
+    }
+}
+
+// Double Room
+class DoubleRoom extends Room {
+    public DoubleRoom() {
+        super("Double Room", 2, 3500);
+    }
+}
+
+// Suite Room
+class SuiteRoom extends Room {
+    public SuiteRoom() {
+        super("Suite Room", 3, 6000);
+    }
+}
+
+// Main Class
 public class Main {
 
-    /**
-     * Main method - Entry point of the application
-     * JVM starts execution from here
-     *
-     * @param args Command line arguments
-     */
     public static void main(String[] args) {
 
-        // Display welcome message
         System.out.println("=====================================");
         System.out.println("     Welcome to Book My Stay App     ");
         System.out.println("=====================================");
+        System.out.println("Version: 2.1\n");
 
-        // Display application details
-        System.out.println("Application: Hotel Booking System");
-        System.out.println("Version: 1.0");
+        // Create Room Objects (Polymorphism)
+        Room single = new SingleRoom();
+        Room doubleroom = new DoubleRoom();
+        Room suite = new SuiteRoom();
 
-        // End message
-        System.out.println("Application started successfully!");
-        System.out.println("Thank you for using our system.");
+        // Static Availability (simple variables)
+        int singleAvailable = 5;
+        int doubleAvailable = 3;
+        int suiteAvailable = 2;
+
+        // Display Details
+        System.out.println("---- Room Details ----\n");
+
+        single.displayDetails();
+        System.out.println("Available Rooms: " + singleAvailable + "\n");
+
+        doubleroom.displayDetails();
+        System.out.println("Available Rooms: " + doubleAvailable + "\n");
+
+        suite.displayDetails();
+        System.out.println("Available Rooms: " + suiteAvailable + "\n");
+
+        System.out.println("Application executed successfully!");
     }
 }
