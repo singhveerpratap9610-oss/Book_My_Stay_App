@@ -2,16 +2,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Book My Stay App - Use Case 3
+ * Book My Stay App - Use Case 4
  *
- * Demonstrates centralized room inventory management using HashMap.
- * Replaces scattered variables with a single source of truth.
+ * Demonstrates room search functionality with read-only access.
+ * Only available rooms are displayed without modifying inventory.
  *
  * @author YourName
- * @version 3.1
+ * @version 4.1
  */
 
-// Abstract Room Class (same as before)
+// Abstract Room Class
 abstract class Room {
     protected String type;
     protected int beds;
@@ -53,35 +53,48 @@ class SuiteRoom extends Room {
     }
 }
 
-// Inventory Management Class
+// Inventory Class (same as UC3)
 class RoomInventory {
 
     private Map<String, Integer> availability;
 
-    // Constructor initializes inventory
     public RoomInventory() {
         availability = new HashMap<>();
-
         availability.put("Single Room", 5);
-        availability.put("Double Room", 3);
+        availability.put("Double Room", 0); // set 0 to demonstrate filtering
         availability.put("Suite Room", 2);
     }
 
-    // Get availability
+    // Read-only access
     public int getAvailability(String roomType) {
         return availability.getOrDefault(roomType, 0);
     }
 
-    // Update availability
-    public void updateAvailability(String roomType, int count) {
-        availability.put(roomType, count);
+    // No update used in this use case (read-only)
+}
+
+// Search Service (NEW)
+class RoomSearchService {
+
+    private RoomInventory inventory;
+
+    public RoomSearchService(RoomInventory inventory) {
+        this.inventory = inventory;
     }
 
-    // Display full inventory
-    public void displayInventory() {
-        System.out.println("---- Current Room Inventory ----");
-        for (Map.Entry<String, Integer> entry : availability.entrySet()) {
-            System.out.println(entry.getKey() + " : " + entry.getValue());
+    // Search available rooms (read-only)
+    public void searchAvailableRooms(Room[] rooms) {
+        System.out.println("---- Available Rooms ----\n");
+
+        for (Room room : rooms) {
+
+            int available = inventory.getAvailability(room.getType());
+
+            // Filter only available rooms
+            if (available > 0) {
+                room.displayDetails();
+                System.out.println("Available: " + available + "\n");
+            }
         }
     }
 }
@@ -94,31 +107,24 @@ public class Main {
         System.out.println("=====================================");
         System.out.println("     Welcome to Book My Stay App     ");
         System.out.println("=====================================");
-        System.out.println("Version: 3.1\n");
+        System.out.println("Version: 4.1\n");
 
         // Create room objects
-        Room single = new SingleRoom();
-        Room doubleRoom = new DoubleRoom();
-        Room suite = new SuiteRoom();
+        Room[] rooms = {
+                new SingleRoom(),
+                new DoubleRoom(),
+                new SuiteRoom()
+        };
 
         // Initialize inventory
         RoomInventory inventory = new RoomInventory();
 
-        // Display room details with centralized availability
-        System.out.println("---- Room Details ----\n");
+        // Initialize search service
+        RoomSearchService searchService = new RoomSearchService(inventory);
 
-        single.displayDetails();
-        System.out.println("Available: " + inventory.getAvailability(single.getType()) + "\n");
+        // Perform search (READ ONLY)
+        searchService.searchAvailableRooms(rooms);
 
-        doubleRoom.displayDetails();
-        System.out.println("Available: " + inventory.getAvailability(doubleRoom.getType()) + "\n");
-
-        suite.displayDetails();
-        System.out.println("Available: " + inventory.getAvailability(suite.getType()) + "\n");
-
-        // Display full inventory
-        inventory.displayInventory();
-
-        System.out.println("\nApplication executed successfully!");
+        System.out.println("Search completed successfully!");
     }
 }
